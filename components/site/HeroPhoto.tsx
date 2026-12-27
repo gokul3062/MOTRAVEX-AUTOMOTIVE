@@ -5,6 +5,8 @@ import { Photo } from "@/components/Photo";
 /** Where the headlamps are. Without motion the light stays here. */
 const REST = [47, 46];
 const SWEEP = 2600, IDLE = 1800;
+/** The lamp stays below this height, in percent, so the menu above it is always easy to read. */
+const CEILING = 36;
 
 /**
  * The car in a dark garage with a round lamp on it. The lamp sweeps along the car, follows the pointer, and
@@ -24,9 +26,10 @@ export function HeroPhoto({ file, lit, alt }: { file: string; lit: string; alt: 
     size.observe(root);
     const draw = (now: number) => {
       const t = (now - start) / 1000;
+      // On a phone the words cover the lower half, so the lamp keeps to the glass and the bonnet above them.
       const to = steered && now - steered < IDLE ? pointer
         : now - start < SWEEP ? [-30 + 150 * Math.max(0, (now - start) / SWEEP), 40 + 8 * t]
-        : [50 + 36 * Math.sin(t * 0.42 + 0.5), 42 + 17 * Math.sin(t * 0.67)];
+        : [50 + 36 * Math.sin(t * 0.42 + 0.5), w < 1024 ? 29 + 6 * Math.sin(t * 0.67) : 50 + 14 * Math.sin(t * 0.67)];
       for (const i of [0, 1]) at[i] += (to[i] - at[i]) * 0.085;
       const x = ((at[0] - 50) / 100) * w, y = ((at[1] - 50) / 100) * h;
       mask.style.transform = `translate3d(${x}px,${y}px,0)`;
@@ -38,7 +41,7 @@ export function HeroPhoto({ file, lit, alt }: { file: string; lit: string; alt: 
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const r = root.getBoundingClientRect();
-      steered = performance.now(); pointer = [((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100];
+      steered = performance.now(); pointer = [((e.clientX - r.left) / r.width) * 100, Math.max(CEILING, ((e.clientY - r.top) / r.height) * 100)];
     };
     addEventListener("pointermove", move, { passive: true });
     addEventListener("scroll", stop, { passive: true });

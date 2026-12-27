@@ -33,7 +33,9 @@ export default async function Home() {
       <section className="hero relative flex min-h-[calc(100svh-3.9rem)] flex-col justify-end overflow-clip bg-obsidian text-ivory lg:min-h-svh">
         <div className="hero-stage absolute inset-0">
           <HeroPhoto file="/photos/hero.jpg" lit="/photos/hero-lit.jpg" alt="Black Bentley Continental GT in a dark garage, headlamps lit" />
-          <div className="absolute inset-0 bg-linear-to-t from-obsidian via-obsidian/35 via-45% to-obsidian/10 lg:via-obsidian/5 lg:via-65% lg:to-obsidian/30" />
+          <div className="absolute inset-0 bg-linear-to-t from-obsidian via-obsidian/80 via-55% to-obsidian/10 lg:via-obsidian/25 lg:via-55% lg:to-obsidian/30" />
+          {/* Shade behind the menu, above the lamp. */}
+          <div className="absolute inset-x-0 top-0 h-52 bg-linear-to-b from-obsidian via-obsidian/75 via-45% to-transparent" />
         </div>
         <div className="hero-light pointer-events-none absolute inset-0 opacity-0" style={{ background: "radial-gradient(circle at 50% 58%, rgb(18 19 20 / 0.55), #121314 45%)" }} />
         <div className="hero-words wrap relative pb-[calc(15svh+1.5rem)] pt-28">
