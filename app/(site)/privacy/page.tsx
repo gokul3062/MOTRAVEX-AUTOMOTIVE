@@ -25,7 +25,7 @@ export default function Privacy() {
         <h2>Counting visits</h2>
         <p>We count which pages are opened, on what kind of device, and which site a visitor came from. Visitors are told apart by a scrambled mark that changes every day, so nobody can be recognised from one day to the next, and nothing is shared with advertisers.</p>
         <h2>Who handles the data</h2>
-        <p>The site runs on Vercel, the database on Neon and photos are stored by Cloudinary. Email is sent and received through Resend, and sign-in codes are sent by text message through MSG91. They hold the data for us in order to provide those services. We don&rsquo;t sell your details.</p>
+        <p>The site runs on Vercel, the database on Neon and photos are stored by Cloudinary. Email is sent and received through Resend, and sign-in codes are sent by text message through Fast2SMS. They hold the data for us in order to provide those services. We don&rsquo;t sell your details.</p>
         <h2>Your choices</h2>
         <p>You can ask to see, correct or delete what we hold about you. <Link href="/contact">Contact us</Link> from the number you used, so we know it&rsquo;s you. We may need to keep some records, such as invoices, where the law requires it.</p>
       </div></div></div>

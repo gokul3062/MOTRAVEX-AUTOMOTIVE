@@ -13,7 +13,18 @@ Which second screen appears:
 - **While developing without SMS settings:** the code, printed in the terminal that runs `npm run dev`.
 - **With SMS settings:** the code, by text message.
 
-## Connecting MSG91
+## Connecting Fast2SMS (the cheapest, and the one in use)
+
+Fast2SMS's OTP route sends our six-digit code in Fast2SMS's own approved wording, so you don't need a DLT registration of your own. It reaches Indian numbers only; customers with other numbers sign in with a reference or Google. New accounts get ₹50 of free credit.
+
+1. Sign up at fast2sms.com.
+2. Open **Dev API** and copy the API key. Put it in `.env.local` as `FAST2SMS_API_KEY=…`, and in Vercel's settings. Never paste it anywhere else.
+3. If Fast2SMS asks for it before the OTP route works, complete its **website verification**, giving the live site's address.
+4. Restart `npm run dev`, then sign in with your own number to test. If a code doesn't arrive, the terminal shows what Fast2SMS replied.
+
+When both Fast2SMS and MSG91 are set, Fast2SMS is used for Indian numbers and MSG91 for the rest.
+
+## Connecting MSG91 (optional, with your own DLT template)
 
 Indian rules require every business SMS to come from a registered sender and an approved template (DLT). That takes a few days.
 

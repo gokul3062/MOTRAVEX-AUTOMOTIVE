@@ -10,7 +10,7 @@ import { type Customer, customerVehicleHistory, customerVehicles } from "@/lib/c
 import { day, km } from "@/lib/format";
 import { googleClientId } from "@/lib/google";
 import { accountRequests } from "@/lib/my-requests";
-import { codesAvailable, smsReady } from "@/lib/sms";
+import { codesAvailable, smsReaches } from "@/lib/sms";
 import { normalizePhone } from "@/lib/validate";
 import { changeNumber, checkCode, checkReference, continueWithPhone, forgetGoogle, saveMyDetails, sendAgain, signOut, useReference } from "./actions";
 
@@ -27,14 +27,14 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   // Step two, once a number is in: "code:+9198…" or "ref:+9198…".
   const [how, raw] = jar.get("mx_signin")?.value.split(":") ?? [];
   const phone = normalizePhone(raw ?? "");
-  const step = phone && how === "code" && codesAvailable() ? "code" : phone && how === "ref" ? "ref" : "number";
+  const step = phone && how === "code" && codesAvailable(phone) ? "code" : phone && how === "ref" ? "ref" : "number";
   const clientId = googleClientId();
   const hidden = <input type="hidden" name="next" value={back} />;
   const others = (
     <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-t border-line pt-6">
       {step === "code" && <ActionForm action={sendAgain} className="gap-3"><Submit link pendingText="Sending…">Send a new code</Submit></ActionForm>}
       {step === "code" && <form action={useReference}><button className="link">Use a reference instead</button></form>}
-      {step === "ref" && codesAvailable() && <ActionForm action={sendAgain} className="gap-3"><Submit link pendingText="Sending…">Text me a code instead</Submit></ActionForm>}
+      {step === "ref" && codesAvailable(phone!) && <ActionForm action={sendAgain} className="gap-3"><Submit link pendingText="Sending…">Text me a code instead</Submit></ActionForm>}
       <form action={changeNumber}><button className="link">Use another number</button></form>
     </div>
   );
@@ -51,7 +51,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
                 {hidden}
                 <p className="text-lg">We&rsquo;ve sent a six-digit code to <strong className="figures whitespace-nowrap font-semibold">{spaced(phone!)}</strong>. It works for 10 minutes.</p>
                 <Input name="code" label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus className="input figures max-w-[13rem] text-2xl tracking-[0.45em]"
-                  hint={smsReady() ? undefined : "Text messages aren't set up yet, so the code is shown in the terminal running the site."} />
+                  hint={smsReaches(phone!) ? undefined : "Text messages aren't set up for this number yet, so the code is shown in the terminal running the site."} />
                 <Submit className="justify-self-start" pendingText="Checking…">Sign in</Submit>
               </ActionForm>
               {others}
@@ -65,7 +65,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
                 <Submit className="justify-self-start" pendingText="Checking…">Sign in</Submit>
               </ActionForm>
               {others}
-              {!codesAvailable() && <p className="-mt-4 text-muted">No reference yet? You&rsquo;ll get one when you <Link href="/book" className="link text-fg">book a service</Link> or send us an enquiry.</p>}
+              {!codesAvailable(phone!) && <p className="-mt-4 text-muted">No reference yet? You&rsquo;ll get one when you <Link href="/book" className="link text-fg">book a service</Link> or send us an enquiry.</p>}
             </div>
           ) : (
             <div className="grid content-start gap-8">

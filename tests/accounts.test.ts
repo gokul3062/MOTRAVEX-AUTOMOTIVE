@@ -111,3 +111,26 @@ test("a Google account links to one customer, and fills an empty email", async (
   assert.equal(await S.customerForGoogle(sub), idB, "linking again moves it");
   assert.equal((await C.customerById(idA))?.google_sub, null);
 });
+
+test("sign-in codes go through Fast2SMS's OTP route, and a refusal is reported", async () => {
+  const sms = await import("../lib/sms.ts");
+  const real = { fetch: globalThis.fetch, key: process.env.FAST2SMS_API_KEY, log: console.error };
+  const sent: { url: string; init: RequestInit }[] = [];
+  let answer = { return: true, request_id: "x" } as object;
+  globalThis.fetch = (async (url: string, init: RequestInit) => { sent.push({ url, init }); return new Response(JSON.stringify(answer)); }) as typeof fetch;
+  process.env.FAST2SMS_API_KEY = "test-key";
+  console.error = () => {};
+  try {
+    assert.equal(sms.smsReaches("+919876500001"), true);
+    assert.equal(sms.smsReaches("+447700900123"), false, "Fast2SMS sends to Indian numbers only");
+    await sms.sendCode("+919876500001", "123456");
+    assert.equal(sent[0].url, "https://www.fast2sms.com/dev/bulkV2");
+    assert.equal((sent[0].init.headers as Record<string, string>).authorization, "test-key");
+    assert.deepEqual(JSON.parse(sent[0].init.body as string), { route: "otp", variables_values: "123456", numbers: "9876500001", flash: "0" });
+    answer = { return: false, status_code: 996, message: "Complete website verification" };
+    await assert.rejects(sms.sendCode("+919876500001", "123456"), /couldn't send the text message/);
+  } finally {
+    globalThis.fetch = real.fetch; console.error = real.log;
+    if (real.key === undefined) delete process.env.FAST2SMS_API_KEY; else process.env.FAST2SMS_API_KEY = real.key;
+  }
+});

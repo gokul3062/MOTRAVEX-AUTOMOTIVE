@@ -60,11 +60,12 @@ export async function continueWithPhone(_: FormState, form: FormData): Promise<F
   const f = new FormReader(form);
   const phone = f.phone();
   if (!f.ok) return { errors: f.errors };
-  if (codesAvailable()) {
+  const byCode = codesAvailable(phone);
+  if (byCode) {
     const problem = await send(phone);
     if (problem) return { message: problem };
   }
-  await hold({ how: codesAvailable() ? "code" : "ref", phone });
+  await hold({ how: byCode ? "code" : "ref", phone });
   redirect(back(safeNext(f.raw("next"))));
 }
 
