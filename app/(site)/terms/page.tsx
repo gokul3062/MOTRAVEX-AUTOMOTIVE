@@ -17,7 +17,7 @@ export default function Terms() {
         <h2>Workshop</h2>
         <p>Work and its cost are agreed with you before it starts. If we find something more, we ask first.</p>
         <h2>Photos and models</h2>
-        <p>Photos on the demo listings and service pages are licensed from <a href="https://www.pexels.com/license/">Pexels</a> and don&rsquo;t show our premises or stock. The demonstration car in the 360° viewer is adapted from <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick and Darmstadt Graphics Group, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the paint was changed and the number plate removed.</p>
+        <p>Photos on the demo listings, service pages and elsewhere on the site are licensed from <a href="https://www.pexels.com/license/">Pexels</a> and don&rsquo;t show our premises or stock. The demonstration car in the 360° viewer is adapted from <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept">Car Concept</a> by Eric Chadwick and Darmstadt Graphics Group, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; the paint was changed and the number plate removed.</p>
         <p>Car makers&rsquo; names are used only to describe the cars. MOTRAVEX is an independent business.</p>
       </div></div></div>
     </>

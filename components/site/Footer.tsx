@@ -12,9 +12,9 @@ export function Footer() {
   const chat = whatsappLink("Hello MOTRAVEX");
   return (
     <footer className="bg-obsidian text-ivory">
-      {/* Every page ends on the headlamp, which opens to the full width as it is reached. */}
+      {/* Every page ends in the driver's seat, which opens to the full width as it is reached. */}
       <div className="fill relative flex min-h-80 items-end overflow-clip lg:min-h-[26rem]">
-        <div className="fill-photo absolute inset-0"><Photo file="/photos/headlight.jpg" alt="" sizes="100vw" /></div>
+        <div className="fill-photo absolute inset-0"><Photo file="/photos/cabin.jpg" alt="" sizes="100vw" className="object-[50%_58%]" /></div>
         <div className="absolute inset-0 bg-linear-to-t from-obsidian via-obsidian/45 to-obsidian/20" />
         <p className="wrap display relative pb-8 text-[clamp(1.875rem,3.6vw,3.25rem)] lg:pb-12">Beyond Ownership.<br />Beyond Ordinary.</p>
       </div>

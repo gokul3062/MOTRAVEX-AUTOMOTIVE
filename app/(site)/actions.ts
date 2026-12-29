@@ -15,7 +15,8 @@ import { cleanRef, FlowError } from "@/lib/refs";
 import { receiptIsGenuine, signUpload } from "@/lib/uploads";
 import { FormReader } from "@/lib/validate";
 import { vehicleBySlug, vehicleName } from "@/lib/vehicles";
-import { myRefs, tooMany, unlock } from "@/lib/visitor";
+import { mayOpen } from "@/lib/account";
+import { tooMany, unlock } from "@/lib/visitor";
 
 const thisYear = () => Number(today().slice(0, 4));
 const contact = (f: FormReader): Contact => ({ name: f.text("name", "Enter your name.", 80), phone: f.phone(), email: f.email(), whatsapp: f.checked("whatsapp") });
@@ -72,7 +73,7 @@ export async function findMeACar(_: FormState, form: FormData): Promise<FormStat
 export async function bookService(_: FormState, form: FormData): Promise<FormState> {
   const f = new FormReader(form);
   const home = f.raw("place") === "home";
-  const visit = home ? { address: f.text("address", "Enter the address where the car is.", 300), pincode: f.text("pincode", "Enter the PIN code.", 6), parking: f.oneOf("parking", PARKING, "Choose the closest match.") } : undefined;
+  const visit = home ? { address: f.text("address", "Enter the address where the car is.", 300), pincode: f.text("pincode", "Enter the PIN code.", 6), parking: f.oneOf("parking", PARKING, "Choose the closest match."), pin: f.pin() } : undefined;
   if (visit?.pincode && !/^[1-9]\d{5}$/.test(visit.pincode)) f.errors.pincode = "A PIN code has six digits.";
   const b = {
     visit,
@@ -124,7 +125,7 @@ export async function findRequest(_: FormState, form: FormData): Promise<FormSta
 }
 
 export async function cancelMyBooking(ref: string, _prev: FormState, _form: FormData): Promise<FormState> {
-  if (!(await myRefs()).includes(ref)) return { message: "Please look up your booking again first." };
+  if (!(await mayOpen(ref))) return { message: "Please look up your booking again first." };
   try { await cancelBooking(ref); } catch (e) { return { message: messageFor(e) }; }
   after(() => tellAboutBooking(ref));
   refresh();

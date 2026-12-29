@@ -11,7 +11,7 @@ import { customerVehicleHistory, customerVehicles } from "@/lib/customers";
 import { enquiryByRef } from "@/lib/enquiries";
 import { clock, day, km } from "@/lib/format";
 import { bookingLabel, customerCanCancel, enquiryPublicLabel } from "@/lib/options";
-import { myRefs } from "@/lib/visitor";
+import { mayOpen } from "@/lib/account";
 import { cancelMyBooking } from "../../actions";
 
 export const metadata: Metadata = { title: "Your request", robots: { index: false } };
@@ -65,8 +65,8 @@ async function enquiry(ref: string): Promise<View | undefined> {
 }
 
 export default async function Request({ params, searchParams }: PageProps<"/track/[ref]">) {
-  const [{ ref }, { sent }, refs] = await Promise.all([params, searchParams, myRefs()]);
-  if (!refs.includes(ref)) redirect("/track");
+  const [{ ref }, { sent }] = await Promise.all([params, searchParams]);
+  if (!(await mayOpen(ref))) redirect("/track");
   const v = await (ref.startsWith("MXB") ? booking(ref) : enquiry(ref));
   if (!v) redirect("/track");
   const chat = whatsappLink(`Hello MOTRAVEX, my reference is ${ref}.`);
@@ -94,7 +94,7 @@ export default async function Request({ params, searchParams }: PageProps<"/trac
         )}
         <dl className="border-t border-rule">{v.rows.filter(([, x]) => x).map(([k, x]) => <div key={k} className="grid gap-x-8 border-b border-line py-3 sm:grid-cols-[12rem_1fr]"><dt className="text-muted">{k}</dt><dd className="figures whitespace-pre-line break-words font-medium">{x}</dd></div>)}</dl>
         {v.extra}
-        <p className="mt-10 flex flex-wrap gap-x-8 gap-y-3">{chat && <a href={chat} className="link">Message us on WhatsApp</a>}<Link href="/track" className="link">All my requests</Link></p>
+        <p className="mt-10 flex flex-wrap gap-x-8 gap-y-3">{chat && <a href={chat} className="link">Message us on WhatsApp</a>}<Link href="/account" className="link">All my requests</Link></p>
       </div></div></div>
     </>
   );

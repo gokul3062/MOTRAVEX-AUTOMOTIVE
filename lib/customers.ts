@@ -2,7 +2,7 @@ import { type Query, query } from "./db.ts";
 import type { HistoryEntry } from "./vehicles.ts";
 
 export type Contact = { name: string; phone: string; email: string; whatsapp: boolean };
-export type Customer = { id: number; phone: string; name: string; email: string; whatsapp_opt_in: boolean; notes: string; created_at: Date };
+export type Customer = { id: number; phone: string; name: string; email: string; whatsapp_opt_in: boolean; notes: string; created_at: Date; last_sign_in: Date | null };
 export type CustomerVehicle = {
   id: number; customer_id: number; make: string; model: string; year: number | null; registration: string; km: number | null;
   next_service_on: string | null; next_service_km: number | null;
@@ -10,12 +10,12 @@ export type CustomerVehicle = {
 
 /**
  * One record per phone number. Anyone can type a number into a form, so a repeat visit only fills gaps
- * and never overwrites what is already on file.
+ * (such as the name of someone who signed in before booking) and never overwrites what is already on file.
  */
 export async function customerFor(q: Query, c: Contact): Promise<number> {
   const [{ id }] = await q<{ id: number }>(
     `INSERT INTO customers (phone, name, email, whatsapp_opt_in) VALUES ($1,$2,$3,$4)
-     ON CONFLICT (phone) DO UPDATE SET email = coalesce(nullif(customers.email,''), excluded.email),
+     ON CONFLICT (phone) DO UPDATE SET name = coalesce(nullif(customers.name,''), excluded.name), email = coalesce(nullif(customers.email,''), excluded.email),
        whatsapp_opt_in = customers.whatsapp_opt_in OR excluded.whatsapp_opt_in RETURNING id`,
     [c.phone, c.name, c.email, c.whatsapp],
   );

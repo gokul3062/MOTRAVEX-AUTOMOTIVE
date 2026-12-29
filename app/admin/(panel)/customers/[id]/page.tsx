@@ -21,7 +21,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
   const [cars, bookings, enquiries, sent] = await Promise.all([customerVehicles(id), listBookings({ customerId: id }), listEnquiries({ customerId: id }), notificationsFor(id)]);
   const records = await Promise.all(cars.map((v) => customerVehicleHistory(v.id)));
   return (
-    <><Title back={["/admin/customers", "Customers"]} action={<div className="flex gap-2"><a className="button line small" href={`tel:${c.phone}`}>Call {c.phone}</a><a className="button line small" target="_blank" rel="noreferrer" href={whatsappLink(`Hello ${c.name}, this is MOTRAVEX AUTOMOTIVE.`, c.phone)!}>WhatsApp</a></div>}>{c.name}</Title>
+    <><Title back={["/admin/customers", "Customers"]} action={<div className="flex gap-2"><a className="button line small" href={`tel:${c.phone}`}>Call {c.phone}</a><a className="button line small" target="_blank" rel="noreferrer" href={whatsappLink(`Hello ${c.name}, this is MOTRAVEX AUTOMOTIVE.`, c.phone)!}>WhatsApp</a></div>}>{c.name || c.phone}</Title>
       <div className="grid gap-12 xl:grid-cols-[1.5fr_1fr]">
         <div className="grid content-start gap-12">
           {cars.map((v, i) => (

@@ -17,6 +17,10 @@ Neon Postgres in production. Without `DATABASE_URL` the app uses a local databas
 | `follow_up_notes` | Staff notes and every status change, for one enquiry or one booking. |
 | `vehicle_service_history` | Work done, on a car for sale or a customer's car. |
 | `customer_notifications` | Service reminders that staff sent. |
+| `sign_in_codes` | The latest sign-in code for each mobile number, as a keyed hash, with wrong tries counted. See `docs/sms.md`. |
+| `customer_sessions` | Customers signed in (hashed tokens, 60 days). |
+| `messages` | Email with customers, one conversation per address. |
+| `page_views` | One row per page opened, for analytics. No cookie and no internet address are stored. |
 | `staff_users`, `staff_sessions` | Staff accounts (scrypt hashes) and sign-ins (hashed tokens, 12 hours). |
 | `attempts` | Counts recent form and sign-in attempts. Cleared after a day. |
 | `meta` | The key used to sign customer tracking cookies. |

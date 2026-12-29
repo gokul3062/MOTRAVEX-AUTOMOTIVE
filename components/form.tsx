@@ -37,10 +37,11 @@ export function ActionForm({ action, children, className, resetOnSave }: { actio
   );
 }
 
-export function Submit({ children, className, confirm, pendingText = "Sending…", ...rest }: { confirm?: string; pendingText?: string } & React.ComponentProps<"button">) {
+/** `link` makes it look like a text link, for a quieter second action. */
+export function Submit({ children, className, confirm, link, pendingText = "Sending…", ...rest }: { confirm?: string; link?: boolean; pendingText?: string } & React.ComponentProps<"button">) {
   const { pending } = useFormState();
   return (
-    <button {...rest} className={cn("button", className)} disabled={pending} onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+    <button {...rest} className={cn(link ? "link disabled:opacity-55" : "button", className)} disabled={pending} onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       {pending ? pendingText : children}
     </button>
   );
@@ -89,9 +90,28 @@ export function Check({ name, label, defaultChecked }: { name: string; label: Re
   );
 }
 
+/** Fills in what a signed-in customer has on file, leaving anything already typed alone. */
+function useOwnDetails() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stop = new AbortController();
+    fetch("/api/me", { signal: stop.signal }).then((r) => r.json()).then((me: Record<string, string | boolean>) => {
+      for (const [name, value] of Object.entries(me)) {
+        const field = box.current?.querySelector<HTMLInputElement>(`[name="${name}"]`);
+        if (!field || !value) continue;
+        if (field.type === "checkbox") field.checked ||= value === true;
+        else if (!field.value && typeof value === "string") field.value = value;
+      }
+    }).catch(() => { /* Signed out or offline: the fields stay empty. */ });
+    return () => stop.abort();
+  }, []);
+  return box;
+}
+
 export function ContactFields() {
+  const box = useOwnDetails();
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div ref={box} className="grid gap-5 sm:grid-cols-2">
       <Input name="name" label="Your name" autoComplete="name" wide />
       <Input name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" hint="We'll use this to reply, and you'll need it to check progress." />
       <Input name="email" label="Email" type="email" autoComplete="email" optional />

@@ -10,12 +10,13 @@ export type Booking = {
   message: string; date: string; slot: string; assigned_to: number | null; created_at: Date;
   phone: string; email: string; contact_email: string; whatsapp_opt_in: boolean; assignee: string | null;
   make: string; model: string; year: number | null; registration: string; km: number | null; place: Place; address: string; pincode: string; parking: string; service_slug: string | null;
+  pin_lat: number | null; pin_lng: number | null;
 };
 export type NewBooking = {
   contact: Contact; serviceId: number; date: string; slot: string; message: string;
   vehicle: { make: string; model: string; year: number | null; registration: string; km: number | null };
   /** Set for a visit to the customer; left out for the workshop. */
-  visit?: { address: string; pincode: string; parking: string };
+  visit?: { address: string; pincode: string; parking: string; pin?: { lat: number; lng: number } };
 };
 
 export function createBooking(b: NewBooking): Promise<string> {
@@ -28,8 +29,8 @@ export function createBooking(b: NewBooking): Promise<string> {
     const vehicleId = await customerVehicleFor(q, customerId, b.vehicle);
     const ref = newRef("B");
     await q(
-      `INSERT INTO service_bookings (ref,customer_id,contact_name,customer_vehicle_id,service_id,service_name,message,date,slot,place,address,pincode,parking,contact_email) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
-      [ref, customerId, b.contact.name, vehicleId, b.serviceId, service.name, b.message, b.date, b.slot, b.visit ? "home" : "workshop", b.visit?.address ?? "", b.visit?.pincode ?? "", b.visit?.parking ?? "", b.contact.email],
+      `INSERT INTO service_bookings (ref,customer_id,contact_name,customer_vehicle_id,service_id,service_name,message,date,slot,place,address,pincode,parking,contact_email,pin_lat,pin_lng) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+      [ref, customerId, b.contact.name, vehicleId, b.serviceId, service.name, b.message, b.date, b.slot, b.visit ? "home" : "workshop", b.visit?.address ?? "", b.visit?.pincode ?? "", b.visit?.parking ?? "", b.contact.email, b.visit?.pin?.lat ?? null, b.visit?.pin?.lng ?? null],
     );
     return ref;
   });

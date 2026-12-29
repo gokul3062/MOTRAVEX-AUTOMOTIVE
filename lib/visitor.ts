@@ -26,9 +26,9 @@ const address = async () => (await headers()).get("x-forwarded-for")?.split(",")
 /** Tells one visitor from another for a day. The mark can't be turned back into an address, and changes at midnight. */
 export const visitorOfTheDay = async (agent: string) => (await sign(`visit:${today()}:${await address()}:${agent}`)).slice(0, 22);
 
-/** A brake on guessing and spam. Counted in the database because the site may run as several copies at once. */
-export async function tooMany(action: string, limit: number, minutes: number) {
-  const who = await sign(`${action}:${await address()}`);
+/** A brake on guessing and spam, per internet address unless `key` names something else. Counted in the database because the site may run as several copies at once. */
+export async function tooMany(action: string, limit: number, minutes: number, key?: string) {
+  const who = await sign(`${action}:${key ?? await address()}`);
   await query("DELETE FROM attempts WHERE at < now() - interval '1 day'");
   await query("INSERT INTO attempts (who) VALUES ($1)", [who]);
   const [{ n }] = await query<{ n: number }>("SELECT count(*)::int AS n FROM attempts WHERE who=$1 AND at > now() - make_interval(mins => $2)", [who, minutes]);

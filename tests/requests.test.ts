@@ -101,6 +101,16 @@ test("a home visit has its own places, needs an address and a service that trave
   await db.query("UPDATE services SET at_home=true WHERE id=$1", [serviceId]);
 });
 
+test("a shared location is kept with a home visit, and nonsense is ignored", async () => {
+  const { FormReader } = await import("../lib/validate.ts");
+  const form = (lat: string, lng: string) => { const f = new FormData(); f.set("lat", lat); f.set("lng", lng); return new FormReader(f).pin(); };
+  assert.deepEqual(form("13.0003456", "80.2671234"), { lat: 13.00035, lng: 80.26712 });
+  for (const [lat, lng] of [["", ""], ["13", ""], ["91", "80"], ["13", "abc"], ["1e3", "80"]]) assert.equal(form(lat, lng), undefined);
+  const ref = await book({ date: days[9], visit: { address: "4 Beach Road", pincode: "600090", parking: "Street", pin: { lat: 13.00035, lng: 80.26712 } } });
+  const b = (await B.bookingByRef(ref))!;
+  assert.deepEqual([b.pin_lat, b.pin_lng], [13.00035, 80.26712]);
+});
+
 test("the analytics report adds up", async () => {
   const { report } = await import("../lib/analytics.ts");
   const { today } = await import("../lib/dates.ts");

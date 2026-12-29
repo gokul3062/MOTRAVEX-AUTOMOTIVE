@@ -78,14 +78,14 @@ export function CarExplorer({ services, model }: { services: Service[]; model: s
 
   const back = () => { setAt(null); const el = viewer.current; if (el) { el.cameraOrbit = START; el.cameraTarget = "auto auto auto"; } };
   return (
-    <div className="grid lg:min-h-[46rem] lg:grid-cols-[1.5fr_1fr]">
-      <div className="drive relative aspect-[1/1] sm:aspect-[4/3] lg:aspect-auto">
+    // Without the 3D car (an older phone, or no 3D graphics), its space closes up and the list stands alone.
+    <div className={cn("grid", state !== "failed" && "lg:min-h-[46rem] lg:grid-cols-[1.5fr_1fr]")}>
+      {state !== "failed" && <div className="drive relative aspect-[1/1] sm:aspect-[4/3] lg:aspect-auto">
         {/* The floor the car stands on. */}
         <div aria-hidden className="absolute inset-0 [background:repeating-linear-gradient(127deg,var(--line)_0_1px,transparent_1px_5.5rem)] [mask-image:radial-gradient(ellipse_60%_45%_at_50%_62%,#000,transparent)]" />
         <div ref={box} className={cn("absolute inset-0 transition-opacity duration-1000", state !== "ready" && "opacity-0")} />
-        {state === "failed" && <p className="absolute inset-0 grid place-items-center px-8 text-center text-muted">The 3D car can&rsquo;t be shown on this device. The list still works.</p>}
         {at !== null && state === "ready" && <button type="button" onClick={back} className="button line small absolute bottom-4 left-5 lg:bottom-8 lg:left-10">Step back</button>}
-      </div>
+      </div>}
       <div className="flex flex-col justify-center px-5 py-10 sm:px-10 lg:py-16 lg:pr-[clamp(1.25rem,4vw,4rem)]">
         <h2 className="arrive display text-[clamp(2.25rem,4.4vw,4.25rem)]">Where does it hurt?</h2>
         <ul className="mt-8 border-t border-rule">

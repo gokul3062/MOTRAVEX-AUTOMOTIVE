@@ -22,6 +22,15 @@ function GarageLink() {
   );
 }
 
+/** Sign in, or the account once signed in. The page itself says which. */
+function AccountLink({ current }: { current?: "page" }) {
+  return (
+    <Link href="/account" aria-label="Your account" title="Your account" aria-current={current} className="grid size-11 place-items-center transition-colors hover:text-champagne-light aria-[current=page]:text-champagne-light">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden><circle cx="10" cy="6" r="4.2" /><path d="M1.5 19v-2.5L5.500 13h9l4 3.500V19" /></svg>
+    </Link>
+  );
+}
+
 export function Header() {
   const path = usePathname();
   const [top, setTop] = useState(true);
@@ -46,7 +55,7 @@ export function Header() {
             {links.map(([href, label]) => (
               <Link key={href} href={href} aria-current={current(href)} className="relative whitespace-nowrap py-2 text-[0.975rem] font-medium transition-colors before:absolute before:-left-3.5 before:top-1/2 before:size-1.5 before:-translate-y-1/2 before:rotate-45 before:bg-champagne-light before:opacity-0 before:transition-opacity hover:text-champagne-light aria-[current=page]:text-champagne-light aria-[current=page]:before:opacity-100">{label}</Link>
             ))}
-            <div className="flex items-center gap-1"><Search /><GarageLink /></div>
+            <div className="flex items-center gap-1"><Search /><GarageLink /><AccountLink current={current("/account")} /></div>
             <Link href="/book" className="button line small">Book a service</Link>
           </nav>
           <div className="flex items-center lg:hidden"><Search />
@@ -65,7 +74,7 @@ export function Header() {
                 </ul>
                 <div className="grid gap-5 pb-6">
                   <Link href="/book" onClick={() => setOpen(false)} className="button">Book a service</Link>
-                  <div className="flex justify-center gap-8"><Link href="/track" onClick={() => setOpen(false)} className="link">Track a request</Link><Link href="/find" onClick={() => setOpen(false)} className="link">Find me a car</Link></div>
+                  <div className="flex flex-wrap justify-center gap-x-8 gap-y-3"><Link href="/account" onClick={() => setOpen(false)} className="link">Your account</Link><Link href="/track" onClick={() => setOpen(false)} className="link">Track a request</Link><Link href="/find" onClick={() => setOpen(false)} className="link">Find me a car</Link></div>
                 </div>
               </nav>
             </DialogContent>

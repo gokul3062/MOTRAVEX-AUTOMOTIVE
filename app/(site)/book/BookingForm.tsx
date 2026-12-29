@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ActionForm, ContactFields, Input, Problem, Select, Textarea } from "@/components/form";
 import { SlotPicker } from "@/components/SlotPicker";
+import { LocationPin } from "@/components/site/LocationPin";
 import { Steps } from "@/components/site/Steps";
 import { PARKING } from "@/lib/options";
 import { bookService } from "../actions";
@@ -52,7 +53,7 @@ export function BookingForm({ services, chosen, home: startHome, pincode, car, d
           </div>) },
         { title: home ? "Place and time" : "Day and time", content: (
           <div className="grid min-w-0 gap-9">
-            {home && <div className="grid gap-5 sm:grid-cols-2"><Textarea name="address" label="Where is the car?" hint="Flat or house, street, area and a landmark." rows={3} autoComplete="street-address" wide /><Input name="pincode" label="PIN code" defaultValue={pincode} inputMode="numeric" maxLength={6} pattern="[1-9][0-9]{5}" autoComplete="postal-code" /><Select name="parking" label="Parked in" options={PARKING} /></div>}
+            {home && <div className="grid gap-5 sm:grid-cols-2"><LocationPin /><Textarea name="address" label="Where is the car?" hint="Flat or house, street, area and a landmark." rows={3} autoComplete="street-address" wide /><Input name="pincode" label="PIN code" defaultValue={pincode} inputMode="numeric" maxLength={6} pattern="[1-9][0-9]{5}" autoComplete="postal-code" /><Select name="parking" label="Parked in" options={PARKING} /></div>}
             <SlotPicker key={String(home)} kind={home ? "home" : "service"} days={days} slots={slots} />
           </div>) },
         { title: "Your details", content: <div className="grid gap-5"><ContactFields />{home && <p className="text-muted">We&rsquo;ll call to confirm that we cover your area and what the visit costs. Nothing is fixed until then.</p>}</div> },

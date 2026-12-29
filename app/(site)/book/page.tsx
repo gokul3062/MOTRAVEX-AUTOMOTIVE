@@ -5,7 +5,7 @@ import { business } from "@/lib/business";
 import { openDays } from "@/lib/dates";
 import { bookingByRef } from "@/lib/bookings";
 import { listServices } from "@/lib/services";
-import { myRefs } from "@/lib/visitor";
+import { mayOpen } from "@/lib/account";
 import { BookingForm } from "./BookingForm";
 
 export const metadata: Metadata = { title: "Book a service", description: "Book servicing, repairs, detailing or restoration. Choose a day and time, and we'll confirm.", alternates: { canonical: "/book" } };
@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: "Book a service", description: "Book 
 export default async function Book({ searchParams }: PageProps<"/book">) {
   const { service, again, at, ...given } = await searchParams;
   const text = (k: string) => (typeof given[k] === "string" ? given[k].slice(0, 60) : "");
-  const [services, refs] = await Promise.all([listServices(), myRefs()]);
-  // "Book again" fills in the car, but only for a booking this browser may already see.
-  const last = typeof again === "string" && refs.includes(again) ? await bookingByRef(again) : undefined;
+  const services = await listServices();
+  // "Book again" fills in the car, but only for a booking this visitor may already see.
+  const last = typeof again === "string" && (await mayOpen(again)) ? await bookingByRef(again) : undefined;
   return (
     <>
       <PageHead title="Book a service" back={["/services", "All services"]}>In our workshop, or where your car is parked. We&rsquo;ll confirm the time with you first.</PageHead>

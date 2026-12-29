@@ -52,7 +52,8 @@ export function HeroPhoto({ file, lit, alt }: { file: string; lit: string; alt: 
   return (
     <div ref={box} className="hero-photo absolute inset-0 overflow-clip">
       <Photo file={file} alt={alt} sizes="100vw" eager className={crop} />
-      <div className="absolute inset-0 bg-black/55" />
+      {/* Lighter on phones, where the car is smaller and the words already sit on their own shade. */}
+      <div className="absolute inset-0 bg-black/30 lg:bg-black/55" />
       <div data-lamp className="lamp-pool pointer-events-none absolute -inset-1/2" style={{ transform: `translate(${(REST[0] - 50) / 2}%, ${(REST[1] - 50) / 2}%)` }}>
         <div className="absolute inset-1/4 will-change-transform" style={{ transform: `translate(${50 - REST[0]}%, ${50 - REST[1]}%)` }}><Photo file={lit} alt="" sizes="100vw" className={crop} /></div>
       </div>

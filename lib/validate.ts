@@ -41,6 +41,11 @@ export class FormReader {
     return v;
   }
   checked(name: string) { return this.form.get(name) === "on"; }
+  /** A shared location, or undefined when none was given or it doesn't make sense. */
+  pin(lat = "lat", lng = "lng") {
+    const [a, b] = [this.raw(lat), this.raw(lng)].map((v) => (/^-?\d{1,3}(\.\d{1,8})?$/.test(v) ? Number(v) : NaN));
+    return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: Math.round(a * 1e5) / 1e5, lng: Math.round(b * 1e5) / 1e5 } : undefined;
+  }
   phone(name = "phone") {
     const p = normalizePhone(this.raw(name));
     if (!p) this.errors[name] = "Enter a 10-digit mobile number, or an international number starting with +.";
