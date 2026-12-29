@@ -9,7 +9,7 @@ import { CompareButton, SaveButton } from "@/components/site/SaveButton";
 import { VehicleCard } from "@/components/site/VehicleCard";
 import { Viewed } from "@/components/site/Viewed";
 import { Viewer } from "@/components/viewer/Viewer";
-import { business, siteUrl, whatsappLink } from "@/lib/business";
+import { business, messages, siteUrl, whatsappLink } from "@/lib/business";
 import { openDays } from "@/lib/dates";
 import { day, km, priceText, rupees } from "@/lib/format";
 import { isLocal, photoUrl } from "@/lib/media-url";
@@ -44,7 +44,7 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
   const [media, history, related, near] = await Promise.all([vehicleMedia(v.id), vehicleHistory(v.id), relatedVehicles(v), vehicleNeighbours(v.id)]);
   const name = vehicleName(v);
   const full = `${v.year} ${name} ${v.variant}`.trim();
-  const chat = whatsappLink(`Hello MOTRAVEX, I'm interested in the ${full}: ${siteUrl}/cars/${v.slug}`);
+  const chat = whatsappLink(messages.car({ name: full, details: [priceText(v.price), km(v.km), v.fuel, v.transmission].filter(Boolean).join(" · "), url: `${siteUrl}/cars/${v.slug}` }));
   const reserved = v.status === "reserved";
   const row = (label: string, value: ReactNode) => value !== null && value !== "" && value !== false && <div key={label} className="flex justify-between gap-6 border-b border-line py-3"><dt className="text-muted">{label}</dt><dd className="figures text-right font-medium">{value}</dd></div>;
   return (

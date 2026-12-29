@@ -1,15 +1,17 @@
 # Sign-in codes by SMS
 
-Customers sign in at `/account`. There's no password. There are two ways in:
+Customers sign in at `/account`. There's no password. First they type their mobile number and press **Continue**. Then they prove it's theirs:
 
-- **Mobile number + any reference we gave them** (MXB-… or MXE-…). This is free and needs no service. It's the same proof the Track page accepts, so it only works for people who have already booked or enquired, which is everyone with history to see. A wrong number and a wrong reference get the same answer, and tries are limited (10 per 15 minutes per internet address, 10 an hour per number).
-- **Mobile number + a six-digit code by SMS.** This is paid, and needs the settings below.
+- **With a six-digit code by SMS.** This is paid and needs the settings below. The phone usually fills the code in by itself.
+- **With any reference we gave them** (MXB-… or MXE-…). This is free and is what the second screen asks for until SMS is set up. On the code screen it stays available as "Use a reference instead". A wrong reference gets the same answer whether or not it exists, and tries are limited (10 per 15 minutes per internet address, 10 an hour per number).
 
-Which one leads:
+**Continue with Google** also appears once it's set up. See `docs/google.md`.
 
-- **Without SMS settings, on the live site:** only the reference. Booking and tracking work as always.
-- **Without SMS settings, while developing:** the reference leads, and "Text me a code instead" prints the code in the terminal that runs `npm run dev`.
-- **With SMS settings:** the code leads, and the reference stays as "Have a reference from us? Sign in with it".
+Which second screen appears:
+
+- **Live site without SMS settings:** the reference.
+- **While developing without SMS settings:** the code, printed in the terminal that runs `npm run dev`.
+- **With SMS settings:** the code, by text message.
 
 ## Connecting MSG91
 

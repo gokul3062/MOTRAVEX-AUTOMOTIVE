@@ -12,6 +12,8 @@ export default function Privacy() {
         <p>This page explains what MOTRAVEX AUTOMOTIVE collects through this website and why.</p>
         <h2>What you give us</h2>
         <p>When you send an enquiry, book a service or ask for a valuation we store your name, mobile number, email if you add one, the details of your car, your message and any photos you upload. We use them to deal with your request and to keep a record of work done on your car.</p>
+        <h2>Signing in</h2>
+        <p>You can sign in with your mobile number, or with Google once you have confirmed your number. If you use Google, we receive your name, your email address and an ID that Google gives your account. We keep the ID so we can recognise you next time. We never see your Google password.</p>
         <h2>Your location</h2>
         <p>For a home visit you may choose to share your location. We keep the spot with the booking so our technician can find the car. To suggest an address, the location is also looked up on OpenStreetMap. Nothing is shared unless you press the button.</p>
         <h2>WhatsApp and reminders</h2>

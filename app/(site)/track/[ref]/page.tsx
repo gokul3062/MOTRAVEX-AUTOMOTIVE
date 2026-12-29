@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { ActionForm, Submit } from "@/components/form";
 import { bookingByRef } from "@/lib/bookings";
-import { whatsappLink } from "@/lib/business";
+import { messages, whatsappLink } from "@/lib/business";
 import { Crumbs } from "@/components/site/Crumbs";
 import { cn } from "@/lib/cn";
 import { customerVehicleHistory, customerVehicles } from "@/lib/customers";
@@ -69,7 +69,7 @@ export default async function Request({ params, searchParams }: PageProps<"/trac
   if (!(await mayOpen(ref))) redirect("/track");
   const v = await (ref.startsWith("MXB") ? booking(ref) : enquiry(ref));
   if (!v) redirect("/track");
-  const chat = whatsappLink(`Hello MOTRAVEX, my reference is ${ref}.`);
+  const chat = whatsappLink(messages.request({ ref, about: v.heading, status: v.status }));
   return (
     <>
       <div className="bg-obsidian text-ivory"><div className="wrap pb-12 pt-8 lg:pb-16 lg:pt-11">

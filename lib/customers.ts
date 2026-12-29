@@ -2,7 +2,7 @@ import { type Query, query } from "./db.ts";
 import type { HistoryEntry } from "./vehicles.ts";
 
 export type Contact = { name: string; phone: string; email: string; whatsapp: boolean };
-export type Customer = { id: number; phone: string; name: string; email: string; whatsapp_opt_in: boolean; notes: string; created_at: Date; last_sign_in: Date | null };
+export type Customer = { id: number; phone: string; name: string; email: string; whatsapp_opt_in: boolean; notes: string; created_at: Date; last_sign_in: Date | null; google_sub: string | null };
 export type CustomerVehicle = {
   id: number; customer_id: number; make: string; model: string; year: number | null; registration: string; km: number | null;
   next_service_on: string | null; next_service_km: number | null;

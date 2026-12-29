@@ -77,3 +77,37 @@ test("a reference signs in only with the number it was made with", async () => {
   assert.equal(await S.customerForReference(me.phone, theirs), undefined, "someone else's reference");
   assert.equal(await S.customerForReference(me.phone, "MXB-ZZZZZZ"), undefined, "a reference that doesn't exist");
 });
+
+test("only a genuine, fresh Google token for this site is accepted", async () => {
+  const { generateKeyPairSync, createSign } = await import("node:crypto");
+  const { readGoogleToken } = await import("../lib/google.ts");
+  const make = () => { const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 }); return { privateKey, jwk: { ...publicKey.export({ format: "jwk" }), kid: "k1" } }; };
+  const [google, forger] = [make(), make()];
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const token = (claims: object, key = google.privateKey) => {
+    const body = `${b64({ alg: "RS256", kid: "k1" })}.${b64({ iss: "https://accounts.google.com", aud: "site", sub: "123", email: "a@b.in", email_verified: true, name: "Asha Rao", exp: Date.now() / 1000 + 600, ...claims })}`;
+    return `${body}.${createSign("RSA-SHA256").update(body).sign(key, "base64url")}`;
+  };
+  assert.deepEqual(readGoogleToken(token({}), [google.jwk], "site"), { sub: "123", email: "a@b.in", name: "Asha Rao" });
+  assert.equal(readGoogleToken(token({}, forger.privateKey), [google.jwk], "site"), null, "signed by someone else");
+  assert.equal(readGoogleToken(token({ aud: "other-site" }), [google.jwk], "site"), null, "made for another site");
+  assert.equal(readGoogleToken(token({ exp: Date.now() / 1000 - 1 }), [google.jwk], "site"), null, "expired");
+  assert.equal(readGoogleToken(token({ iss: "evil.example" }), [google.jwk], "site"), null, "not from Google");
+  assert.equal(readGoogleToken(token({ email_verified: false }), [google.jwk], "site")?.email, "", "an unverified email is not trusted");
+  assert.equal(readGoogleToken("nonsense", [google.jwk], "site"), null);
+});
+
+test("a Google account links to one customer, and fills an empty email", async () => {
+  const [a, b] = [someone(), someone()];
+  await E.createEnquiry({ type: "general", contact: { ...a, name: "A" }, subject: "Hi" });
+  await E.createEnquiry({ type: "general", contact: { ...b, name: "B" }, subject: "Hi" });
+  const [idA, idB] = [(await S.customerForReference(a.phone, (await db.query<{ ref: string }>("SELECT e.ref FROM enquiries e JOIN customers c ON c.id=e.customer_id WHERE c.phone=$1", [a.phone]))[0].ref))!, (await C.listCustomers(b.phone))[0].id];
+  const sub = `g-${Date.now()}`;
+  assert.equal(await S.customerForGoogle(sub), undefined);
+  await S.linkGoogle(idA, { sub, email: "a@gmail.com" });
+  assert.equal(await S.customerForGoogle(sub), idA);
+  assert.equal((await C.customerById(idA))?.email, "a@gmail.com");
+  await S.linkGoogle(idB, { sub, email: "a@gmail.com" });
+  assert.equal(await S.customerForGoogle(sub), idB, "linking again moves it");
+  assert.equal((await C.customerById(idA))?.google_sub, null);
+});

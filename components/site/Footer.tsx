@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
-import { business, whatsappLink } from "@/lib/business";
+import { business, mailLink, messages, whatsappLink } from "@/lib/business";
 
 const columns = [
   ["Cars", [["/cars", "All cars"], ["/garage", "My garage"], ["/compare", "Compare cars"], ["/find", "Find me a car"], ["/sell", "Sell your car"]]],
@@ -9,7 +9,7 @@ const columns = [
 ] as const;
 
 export function Footer() {
-  const chat = whatsappLink("Hello MOTRAVEX");
+  const chat = whatsappLink(messages.general());
   return (
     <footer className="bg-obsidian text-ivory">
       {/* Every page ends in the driver's seat, which opens to the full width as it is reached. */}
@@ -33,7 +33,7 @@ export function Footer() {
         {(business.phone || business.email || business.address || chat) && (
           <address className="mt-14 flex flex-wrap gap-x-10 gap-y-3 not-italic">
             {business.phone && <a href={`tel:${business.phone.replace(/\s/g, "")}`} className="link">{business.phone}</a>}
-            {business.email && <a href={`mailto:${business.email}`} className="link">{business.email}</a>}
+            {business.email && <a href={mailLink()!} className="link">{business.email}</a>}
             {chat && <a href={chat} className="link">WhatsApp</a>}
             {business.address && <span>{business.address}</span>}
           </address>

@@ -6,7 +6,7 @@ import { Compare } from "@/components/site/Compare";
 import { QuickVisit } from "@/components/site/Doorstep";
 import { HeroPhoto } from "@/components/site/HeroPhoto";
 import { Showcase } from "@/components/site/Showcase";
-import { business, siteUrl, whatsappLink } from "@/lib/business";
+import { business, siteUrl, whatsappLink, messages } from "@/lib/business";
 import { clock, day, km, priceText } from "@/lib/format";
 import { listServices } from "@/lib/services";
 import { nextOpening } from "@/lib/slots";
@@ -21,7 +21,7 @@ export default async function Home() {
     slug: v.slug, name: vehicleName(v), make: v.make, model: v.model, variant: v.variant, file: v.cover!, price: priceText(v.price),
     specs: [["Year", String(v.year)], ["Driven", km(v.km)], ...(v.power_bhp ? [["Power", `${v.power_bhp} bhp`]] : [])] as [string, string][],
   }));
-  const chat = whatsappLink("Hello MOTRAVEX");
+  const chat = whatsappLink(messages.general());
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({

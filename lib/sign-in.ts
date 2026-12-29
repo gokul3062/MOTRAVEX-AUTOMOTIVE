@@ -69,6 +69,19 @@ export async function customerForReference(phone: string, ref: string): Promise<
   return row?.id;
 }
 
+/** The customer this Google account was linked to, if any. */
+export const customerForGoogle = async (sub: string): Promise<number | undefined> =>
+  (await query<{ id: number }>("UPDATE customers SET last_sign_in = now() WHERE google_sub=$1 RETURNING id", [sub]))[0]?.id;
+
+/**
+ * Links a Google account to the customer who has just proved their number, so Google alone signs them in next time.
+ * A Google account belongs to one customer: linking it again moves it. Google's verified email fills an empty one.
+ */
+export const linkGoogle = (customerId: number, g: { sub: string; email: string }) => transaction(async (q) => {
+  await q("UPDATE customers SET google_sub = NULL WHERE google_sub=$1 AND id <> $2", [g.sub, customerId]);
+  await q("UPDATE customers SET google_sub=$2, email = coalesce(nullif(email, ''), $3) WHERE id=$1", [customerId, g.sub, g.email]);
+});
+
 /** Starts a session and returns the token for the cookie. Only its hash is stored. */
 export async function openSession(customerId: number): Promise<string> {
   const token = randomBytes(32).toString("base64url");

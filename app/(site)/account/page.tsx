@@ -3,14 +3,16 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { ActionForm, Check, Input, Submit } from "@/components/form";
 import { PageHead } from "@/components/site/PageHead";
+import { GoogleButton } from "@/components/site/GoogleButton";
 import { RequestList } from "@/components/site/RequestList";
-import { currentCustomer } from "@/lib/account";
+import { currentCustomer, heldGoogle } from "@/lib/account";
 import { type Customer, customerVehicleHistory, customerVehicles } from "@/lib/customers";
 import { day, km } from "@/lib/format";
+import { googleClientId } from "@/lib/google";
 import { accountRequests } from "@/lib/my-requests";
 import { codesAvailable, smsReady } from "@/lib/sms";
 import { normalizePhone } from "@/lib/validate";
-import { askForCode, changeNumber, checkCode, saveMyDetails, sendAgain, signInWithReference, signOut } from "./actions";
+import { changeNumber, checkCode, checkReference, continueWithPhone, forgetGoogle, saveMyDetails, sendAgain, signOut, useReference } from "./actions";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
@@ -19,53 +21,66 @@ const spaced = (phone: string) => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 
 const title = "display mb-7 text-[clamp(1.625rem,2.8vw,2.375rem)]";
 
 export default async function Account({ searchParams }: PageProps<"/account">) {
-  const [me, { next, by }, jar] = await Promise.all([currentCustomer(), searchParams, cookies()]);
+  const [me, { next }, jar, google] = await Promise.all([currentCustomer(), searchParams, cookies(), heldGoogle()]);
   if (me) return <Signed me={me} />;
   const back = typeof next === "string" ? next : "";
-  const codes = codesAvailable();
-  const pending = codes ? normalizePhone(jar.get("mx_signin")?.value ?? "") : null;
-  // A text message is quicker once SMS is set up; until then a reference is the way in.
-  const method = pending ? "code" : codes && (by === "code" || (by !== "ref" && smsReady())) ? "code" : "ref";
-  const other = (to: "code" | "ref", label: string) => <Link href={`/account?${new URLSearchParams({ by: to, ...(back && { next: back }) })}`} className="link">{label}</Link>;
+  // Step two, once a number is in: "code:+9198…" or "ref:+9198…".
+  const [how, raw] = jar.get("mx_signin")?.value.split(":") ?? [];
+  const phone = normalizePhone(raw ?? "");
+  const step = phone && how === "code" && codesAvailable() ? "code" : phone && how === "ref" ? "ref" : "number";
+  const clientId = googleClientId();
+  const hidden = <input type="hidden" name="next" value={back} />;
+  const others = (
+    <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-t border-line pt-6">
+      {step === "code" && <ActionForm action={sendAgain} className="gap-3"><Submit link pendingText="Sending…">Send a new code</Submit></ActionForm>}
+      {step === "code" && <form action={useReference}><button className="link">Use a reference instead</button></form>}
+      {step === "ref" && codesAvailable() && <ActionForm action={sendAgain} className="gap-3"><Submit link pendingText="Sending…">Text me a code instead</Submit></ActionForm>}
+      <form action={changeNumber}><button className="link">Use another number</button></form>
+    </div>
+  );
   return (
     <>
-      <PageHead title="Sign in" back={["/", "Home"]}>See every booking, enquiry and your car&rsquo;s service record, on any device. There&rsquo;s no password.</PageHead>
+      <PageHead title={google ? `Welcome, ${google.name.split(" ")[0] || "and thank you"}` : "Sign in"} here="Sign in" back={["/", "Home"]}>
+        {google ? "One more step, only this once: confirm your mobile number, so we can show the bookings made with it. Next time, Google is all you need." : <>See every booking, enquiry and your car&rsquo;s service record, on any device. There&rsquo;s no password.</>}
+      </PageHead>
       <div className="on-dark bg-obsidian py-12 lg:py-16">
         <div className="wrap grid gap-16 lg:grid-cols-[26rem_1fr] lg:gap-24">
-          {pending ? (
-            <div className="grid gap-8">
+          {step === "code" ? (
+            <div className="grid content-start gap-8">
               <ActionForm action={checkCode}>
-                <input type="hidden" name="next" value={back} />
-                <p className="text-lg">We&rsquo;ve sent a six-digit code to <strong className="figures font-semibold whitespace-nowrap">{spaced(pending)}</strong>. It works for 10 minutes.</p>
+                {hidden}
+                <p className="text-lg">We&rsquo;ve sent a six-digit code to <strong className="figures whitespace-nowrap font-semibold">{spaced(phone!)}</strong>. It works for 10 minutes.</p>
                 <Input name="code" label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus className="input figures max-w-[13rem] text-2xl tracking-[0.45em]"
                   hint={smsReady() ? undefined : "Text messages aren't set up yet, so the code is shown in the terminal running the site."} />
                 <Submit className="justify-self-start" pendingText="Checking…">Sign in</Submit>
               </ActionForm>
-              <div className="flex flex-wrap items-start gap-x-8 gap-y-4 border-t border-line pt-6">
-                <ActionForm action={sendAgain} className="gap-3"><Submit link pendingText="Sending…">Send a new code</Submit></ActionForm>
-                <form action={changeNumber}><button className="link">Use another number</button></form>
-              </div>
+              {others}
             </div>
-          ) : method === "code" ? (
+          ) : step === "ref" ? (
             <div className="grid content-start gap-8">
-              <ActionForm action={askForCode}>
-                <input type="hidden" name="next" value={back} />
-                <Input name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" hint="Use the number you gave us when you booked or enquired." />
-                <Submit className="justify-self-start" pendingText="Sending…">Text me a code</Submit>
+              <ActionForm action={checkReference}>
+                {hidden}
+                <p className="text-lg">Enter any reference we gave you for <strong className="figures whitespace-nowrap font-semibold">{spaced(phone!)}</strong>.</p>
+                <Input name="ref" label="Reference" placeholder="MXB-7K2P9Q" autoComplete="off" autoCapitalize="characters" autoFocus hint="It's on the page you saw after sending a request, and in any email from us." />
+                <Submit className="justify-self-start" pendingText="Checking…">Sign in</Submit>
               </ActionForm>
-              <p className="border-t border-line pt-6 text-muted">Have a reference from us? {other("ref", "Sign in with it")}</p>
+              {others}
+              {!codesAvailable() && <p className="-mt-4 text-muted">No reference yet? You&rsquo;ll get one when you <Link href="/book" className="link text-fg">book a service</Link> or send us an enquiry.</p>}
             </div>
           ) : (
             <div className="grid content-start gap-8">
-              <ActionForm action={signInWithReference}>
-                <input type="hidden" name="next" value={back} />
-                <Input name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" hint="The number you gave us when you booked or enquired." />
-                <Input name="ref" label="Any reference we gave you" placeholder="MXB-7K2P9Q" autoComplete="off" autoCapitalize="characters" hint="It's on the page you saw after sending a request, and in any email from us." />
-                <Submit className="justify-self-start" pendingText="Signing in…">Sign in</Submit>
+              {clientId && !google && (
+                <>
+                  <GoogleButton clientId={clientId} next={back} />
+                  <p aria-hidden className="flex items-center gap-4 text-[0.9375rem] text-muted before:h-px before:grow before:bg-line after:h-px after:grow after:bg-line">or</p>
+                </>
+              )}
+              <ActionForm action={continueWithPhone}>
+                {hidden}
+                <Input name="phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210" autoFocus={!!google} hint="The number you gave us when you booked or enquired." />
+                <Submit className="justify-self-start" pendingText="One moment…">Continue</Submit>
               </ActionForm>
-              <p className="border-t border-line pt-6 text-muted">
-                {codes ? <>No reference to hand? {other("code", "Text me a code instead")}</> : <>No reference yet? You&rsquo;ll get one when you <Link href="/book" className="link text-fg">book a service</Link> or send us an enquiry.</>}
-              </p>
+              {google && <form action={forgetGoogle} className="border-t border-line pt-6"><span className="text-muted">Not {google.email || "you"}? </span><button className="link">Start again</button></form>}
             </div>
           )}
           <div className="grid content-start gap-8">

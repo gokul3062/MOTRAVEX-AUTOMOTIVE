@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Photo } from "@/components/Photo";
 import { Compare } from "@/components/site/Compare";
 import { Crumbs } from "@/components/site/Crumbs";
-import { siteUrl, whatsappLink } from "@/lib/business";
+import { messages, siteUrl, whatsappLink } from "@/lib/business";
 import { rupees } from "@/lib/format";
 import { listServices, serviceBySlug } from "@/lib/services";
 
@@ -20,7 +20,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
   const { slug } = await params;
   const [s, all] = await Promise.all([serviceBySlug(slug), listServices()]);
   if (!s) notFound();
-  const chat = whatsappLink(`Hello MOTRAVEX, I'd like to ask about ${s.name.toLowerCase()}.`);
+  const chat = whatsappLink(messages.service({ name: s.name, url: `${siteUrl}/services/${s.slug}` }));
   const book = <Link href={`/book?service=${s.slug}`} className="button">Book {s.name.toLowerCase()}</Link>;
   return (
     <>

@@ -3,16 +3,16 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ActionForm, ContactFields, Input, Submit, Textarea } from "@/components/form";
 import { PageHead } from "@/components/site/PageHead";
-import { business, whatsappLink } from "@/lib/business";
+import { business, mailLink, messages, phoneText, whatsappLink } from "@/lib/business";
 import { contactUs } from "../actions";
 
 export const metadata: Metadata = { title: "Contact", description: "Ask MOTRAVEX AUTOMOTIVE about a car, a repair or a restoration.", alternates: { canonical: "/contact" } };
 
 export default function Contact() {
-  const chat = whatsappLink("Hello MOTRAVEX");
+  const chat = whatsappLink(messages.general());
   const ways = ([
-    ["Phone", business.phone && <a className="link" href={`tel:${business.phone.replace(/\s/g, "")}`}>{business.phone}</a>], ["WhatsApp", chat && <a className="link" href={chat}>Start a chat</a>],
-    ["Email", business.email && <a className="link" href={`mailto:${business.email}`}>{business.email}</a>], ["Address", business.address && <>{business.address}{business.mapUrl && <a className="link ml-4" href={business.mapUrl}>Directions</a>}</>], ["Hours", business.hours],
+    ["Phone", business.phone && <a className="link" href={`tel:${business.phone.replace(/\s/g, "")}`}>{business.phone}</a>], ["WhatsApp", chat && <a className="link figures" href={chat}>{phoneText(business.whatsapp)}</a>],
+    ["Email", business.email && <a className="link" href={mailLink()!}>{business.email}</a>], ["Address", business.address && <>{business.address}{business.mapUrl && <a className="link ml-4" href={business.mapUrl}>Directions</a>}</>], ["Hours", business.hours],
   ] as [string, ReactNode][]).filter(([, v]) => v);
   return (
     <>
