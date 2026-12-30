@@ -16,7 +16,7 @@ export default function Contact() {
   ] as [string, ReactNode][]).filter(([, v]) => v);
   return (
     <>
-      <PageHead title="Contact us" back={["/", "Home"]}>A question about a car, a strange noise, or an old car you&rsquo;d like to bring back? Leave your number and we&rsquo;ll get back to you.</PageHead>
+      <PageHead title="Contact us" photo="/photos/sell.jpg" back={["/", "Home"]}>A question about a car, a strange noise, or an old car you&rsquo;d like to bring back? Leave your number and we&rsquo;ll get back to you.</PageHead>
       <div className="on-dark bg-obsidian py-12 lg:py-20">
         <div className="wrap grid gap-16 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
           <ActionForm action={contactUs}><Input name="subject" label="What is it about?" optional /><Textarea name="message" label="Your message" rows={5} /><ContactFields /><Submit className="justify-self-start">Send message</Submit></ActionForm>

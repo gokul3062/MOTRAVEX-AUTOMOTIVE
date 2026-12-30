@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Photo } from "@/components/Photo";
+import { Letters } from "@/components/site/Words";
 import { Compare } from "@/components/site/Compare";
 import { Crumbs } from "@/components/site/Crumbs";
 import { messages, siteUrl, whatsappLink } from "@/lib/business";
@@ -28,11 +29,11 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       <div className="bg-obsidian text-ivory lg:grid lg:min-h-[38rem] lg:grid-cols-2">
         <div className="wrap flex flex-col justify-center py-12 lg:max-w-none lg:pr-16 lg:py-20">
           <Crumbs trail={[["/services", "All services"]]} here={s.name} />
-          <h1 className="display mt-10 text-[clamp(2.125rem,4.2vw,3.75rem)]">{s.name}</h1>
+          <h1 className="display mt-10 text-[clamp(2.125rem,4.2vw,3.75rem)]"><Letters text={s.name} now /></h1>
           <p className="mt-5 max-w-[34rem] text-lg text-stone">{s.summary}</p>
           <div className="mt-8 flex flex-wrap gap-3">{book}{chat && <a href={chat} className="button line">Ask on WhatsApp</a>}</div>
         </div>
-        {s.image && <div className="relative aspect-[4/3] lg:aspect-auto"><Photo file={s.image} alt="" sizes="(min-width: 64rem) 50vw, 100vw" eager /></div>}
+        {s.image && <div className="page-photo relative aspect-[4/3] overflow-clip lg:aspect-auto"><div className="page-push absolute inset-0"><Photo file={s.image} alt="" sizes="(min-width: 64rem) 50vw, 100vw" eager /></div></div>}
       </div>
       <div className="on-dark bg-obsidian py-16 lg:py-24">
         <div className="wrap grid gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
@@ -47,7 +48,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </div>
       </div>
       {s.before_image && s.after_image && (
-        <div className="on-dark bg-graphite py-16 lg:py-24"><div className="wrap"><h2 className="display mb-8 text-[clamp(1.875rem,3.2vw,2.75rem)]">Before and after</h2><Compare before={s.before_image} after={s.after_image} className="aspect-[4/5] sm:aspect-[16/10]" /></div></div>
+        <div className="on-green py-16 lg:py-24"><div className="wrap"><h2 className="display mb-8 text-[clamp(1.875rem,3.2vw,2.75rem)]">Before and after</h2><Compare before={s.before_image} after={s.after_image} className="aspect-[4/5] sm:aspect-[16/10]" /></div></div>
       )}
       <div className="bg-obsidian py-16 text-ivory lg:py-20">
         <div className="wrap flex flex-col justify-between gap-10 lg:flex-row lg:items-end">

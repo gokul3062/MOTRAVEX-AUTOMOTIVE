@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Photo } from "@/components/Photo";
+import { Letters } from "@/components/site/Words";
 import { QuickVisit } from "@/components/site/Doorstep";
 import { listServices } from "@/lib/services";
 
@@ -22,7 +23,7 @@ export default async function HomeService() {
         <div className="hero-photo absolute inset-0"><Photo file="/photos/general-servicing.jpg" alt="" sizes="100vw" eager className="brightness-[0.55]" /></div>
         <div className="absolute inset-0 bg-linear-to-t from-obsidian via-obsidian/65 to-obsidian/25" />
         <div className="wrap relative pb-14 pt-32 lg:pb-20">
-          <h1 className="display text-[clamp(2.5rem,7vw,7rem)]"><span className="line-up"><span>The workshop</span></span> <span className="line-up" style={{ "--i": 1 } as React.CSSProperties}><span>comes to you</span></span></h1>
+          <h1 className="display text-[clamp(2.5rem,7vw,7rem)]"><Letters text="The workshop" now /><Letters text="comes to you" now /></h1>
           <div className="rise"><p className="mt-6 max-w-[36rem] text-lg text-stone lg:text-xl">Plenty of jobs don&rsquo;t need a lift. Finish your coffee while we work on the car where it&rsquo;s parked, at home or at the office.</p><div style={{ "--i": 1 } as React.CSSProperties}><QuickVisit services={services.map(({ slug, name }) => ({ slug, name }))} /></div></div>
         </div>
       </section>
@@ -37,7 +38,7 @@ export default async function HomeService() {
         <div><h2 className="arrive display text-[clamp(2rem,4vw,3.75rem)]">How a visit goes</h2><Link href="/book?at=home" className="button mt-8">Book a visit</Link></div>
         <ol>{flow.map(([t, d], i) => <li key={t} className="arrive grid grid-cols-[3.5rem_1fr] border-t border-rule py-7 lg:grid-cols-[6rem_1fr]"><span className="display text-4xl text-accent lg:text-5xl">{i + 1}</span><span><strong className="heading block text-xl lg:text-2xl">{t}</strong><span className="mt-2 block max-w-[34rem] text-muted">{d}</span></span></li>)}</ol>
       </div></section>
-      <section className="on-dark bg-graphite py-16 lg:py-24"><div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
+      <section className="on-green py-16 lg:py-24"><div className="wrap grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
         <h2 className="arrive display text-[clamp(1.875rem,3.2vw,2.75rem)]">Please have ready</h2>
         <ul className="grid gap-x-12 gap-y-6 text-lg sm:grid-cols-2">{["Room to open the doors and the bonnet", "Permission from your building, if it asks for it", "The car's papers and its key", "A tap and a power point nearby, for detailing"].map((x) => <li key={x} className="border-t border-edge pt-4">{x}</li>)}</ul>
       </div></section>

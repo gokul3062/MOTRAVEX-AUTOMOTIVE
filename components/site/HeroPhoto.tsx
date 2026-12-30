@@ -36,7 +36,7 @@ export function HeroPhoto({ file, lit, alt }: { file: string; lit: string; alt: 
       photo.style.transform = `translate3d(${-x}px,${-y}px,0)`;
       frame = requestAnimationFrame(draw);
     };
-    const run = () => { if (!frame && !document.hidden && scrollY < innerHeight * 0.6) frame = requestAnimationFrame(draw); };
+    const run = () => { if (!frame && !document.hidden && scrollY < innerHeight * 1.4) frame = requestAnimationFrame(draw); };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; clearTimeout(rest); rest = setTimeout(run, 180); };
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;

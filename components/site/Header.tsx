@@ -47,9 +47,9 @@ export function Header() {
     <>
       <div ref={mark} className="absolute top-0 h-8 w-px" />
       <header className={cn("site-header top-0 z-40 w-full text-ivory transition-colors duration-500", path === "/" ? "fixed" : "sticky", clear ? "bg-transparent" : "bg-obsidian")}>
-        <div className="wrap flex h-[4.75rem] items-center justify-between gap-8">
+        <div className="wrap flex h-[4.75rem] items-center justify-between gap-3 lg:gap-8">
           <Link href="/" className="block py-3" aria-label="MOTRAVEX AUTOMOTIVE, home">
-            <Wordmark animate className="h-[1.0625rem] w-auto sm:h-5" />
+            <Wordmark animate className="h-[1.0625rem] w-auto max-[22rem]:h-[0.9rem] sm:h-5" />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-6 lg:flex xl:gap-9">
             {links.map(([href, label]) => (

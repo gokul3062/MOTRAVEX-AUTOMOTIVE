@@ -18,7 +18,7 @@ export default async function Book({ searchParams }: PageProps<"/book">) {
   const last = typeof again === "string" && (await mayOpen(again)) ? await bookingByRef(again) : undefined;
   return (
     <>
-      <PageHead title="Book a service" back={["/services", "All services"]}>In our workshop, or where your car is parked. We&rsquo;ll confirm the time with you first.</PageHead>
+      <PageHead title="Book a service" photo="/photos/general-servicing.jpg" focus="object-[50%_65%]" back={["/services", "All services"]}>In our workshop, or where your car is parked. We&rsquo;ll confirm the time with you first.</PageHead>
       <div className="on-dark bg-obsidian py-10 lg:py-16"><div className="wrap grid gap-16 lg:grid-cols-[1.5fr_1fr] lg:gap-24"><div className="min-w-0">
         <BookingForm
           services={services.map(({ id, name, summary, at_home }) => ({ id, name, summary, at_home }))} chosen={services.find((s) => s.slug === (service ?? last?.service_slug))?.id}

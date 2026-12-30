@@ -18,7 +18,7 @@ export default async function Cars({ searchParams }: PageProps<"/cars">) {
   const filters = { values: values as Record<string, string>, stock: inStock, range };
   return (
     <>
-      <PageHead title={values.make ? `Pre-owned ${values.make}` : "The collection"} />
+      <PageHead photo="/photos/showroom.jpg" title={values.make ? `Pre-owned ${values.make}` : "The collection"} />
       <div className="on-dark bg-obsidian pb-10 pt-4 lg:pb-14">
         <Browse>
           <div className="wrap"><BrandBar {...filters} /></div>

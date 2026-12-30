@@ -14,7 +14,7 @@ export default async function Track() {
   const mine = await allMyRequests(me?.id);
   return (
     <>
-      <PageHead title="Track a request" back={["/", "Home"]}>Check a booking, viewing, enquiry or valuation with your reference and mobile number.</PageHead>
+      <PageHead title="Track a request" photo="/photos/diagnostics.jpg" back={["/", "Home"]}>Check a booking, viewing, enquiry or valuation with your reference and mobile number.</PageHead>
       <div className="on-dark bg-obsidian py-12 lg:py-16">
         <div className="wrap grid gap-16 lg:grid-cols-[26rem_1fr] lg:gap-24">
           <ActionForm action={findRequest}>

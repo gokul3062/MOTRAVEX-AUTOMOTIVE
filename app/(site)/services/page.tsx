@@ -13,7 +13,7 @@ export default async function Services() {
   const services = await listServices();
   return (
     <>
-      <PageHead title="The workshop">Not sure what your car needs? Tell us what you hear, see or feel, and we&rsquo;ll find it. If you already know, pick the job and a time.</PageHead>
+      <PageHead title="The workshop" photo="/photos/mechanical-repairs.jpg">Not sure what your car needs? Tell us what you hear, see or feel, and we&rsquo;ll find it. If you already know, pick the job and a time.</PageHead>
       <div className="on-dark bg-obsidian pb-20 lg:pb-28">
         <ul className="wrap">
           {services.map((s, i) => (

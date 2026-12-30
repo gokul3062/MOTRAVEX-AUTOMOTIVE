@@ -120,14 +120,14 @@ export default async function VehiclePage({ params }: PageProps<"/cars/[slug]">)
           </aside>
         </div>
 
-        <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-line bg-obsidian px-5 py-3 text-ivory lg:hidden">
-          <p className="min-w-0 grow leading-tight"><strong className="heading figures block">{priceText(v.price)}</strong><SaveButton id={v.id} name={name} price={v.price} className="py-1 text-[0.9375rem]" /></p>
-          {chat && <a href={chat} className="button line px-4">WhatsApp</a>}
-          <a href="#enquire" className="button px-5">Enquire now</a>
+        <div className="sticky bottom-0 z-30 flex items-center gap-3 border-t border-line bg-obsidian px-5 py-3 text-ivory max-xs:gap-2 max-xs:px-4 lg:hidden">
+          <p className="min-w-0 grow leading-tight"><strong className="heading figures block whitespace-nowrap">{priceText(v.price)}</strong><SaveButton id={v.id} name={name} price={v.price} className="py-1 text-[0.9375rem]" /></p>
+          {chat && <a href={chat} className="button line px-4 max-xs:px-2.5 max-xs:text-[0.9375rem]">WhatsApp</a>}
+          <a href="#enquire" className="button whitespace-nowrap px-5 max-xs:px-3 max-xs:text-[0.9375rem]">Enquire<span className="max-[22rem]:sr-only"> now</span></a>
         </div>
       </div>
 
-      <section className="on-dark bg-graphite py-16 lg:py-24" id="enquire">
+      <section className="on-green py-16 lg:py-24" id="enquire">
         <div id="viewing" className="wrap grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
           <div>
             <h2 className="display text-[clamp(1.875rem,3.2vw,2.75rem)]">Ask about this car</h2>

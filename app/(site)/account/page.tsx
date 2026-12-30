@@ -40,7 +40,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   );
   return (
     <>
-      <PageHead title={google ? `Welcome, ${google.name.split(" ")[0] || "and thank you"}` : "Sign in"} here="Sign in" back={["/", "Home"]}>
+      <PageHead title={google ? `Welcome, ${google.name.split(" ")[0] || "and thank you"}` : "Sign in"} here="Sign in" photo="/photos/hero-lit.jpg" back={["/", "Home"]}>
         {google ? "One more step, only this once: confirm your mobile number, so we can show the bookings made with it. Next time, Google is all you need." : <>See every booking, enquiry and your car&rsquo;s service record, on any device. There&rsquo;s no password.</>}
       </PageHead>
       <div className="on-dark bg-obsidian py-12 lg:py-16">

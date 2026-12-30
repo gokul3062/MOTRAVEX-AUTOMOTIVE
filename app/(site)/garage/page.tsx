@@ -25,7 +25,7 @@ export default async function Garage() {
   const gone = saved.length - mine.length;
   return (
     <>
-      <PageHead title="My garage" back={["/", "Home"]}>Your car, the ones you&rsquo;re tempted by, and anything you&rsquo;ve booked with us. Saved cars stay on this device, so there&rsquo;s nothing to sign up for.</PageHead>
+      <PageHead title="My garage" photo="/photos/ownership.jpg" back={["/", "Home"]}>Your car, the ones you&rsquo;re tempted by, and anything you&rsquo;ve booked with us. Saved cars stay on this device, so there&rsquo;s nothing to sign up for.</PageHead>
       <div className="on-dark bg-obsidian py-12 lg:py-16"><div className="wrap grid gap-20 lg:gap-24">
         <section><h2 className={title}>The car you drive</h2><OwnCars /></section>
         <section>

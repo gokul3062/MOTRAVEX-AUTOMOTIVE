@@ -29,7 +29,7 @@ export function GearGate({ titles, at, was, onPick }: { titles: string[]; at: nu
     <div role="group" aria-label={`Step ${at + 1} of ${titles.length}`} className="cut mb-10 border border-line bg-graphite [--cut:1.75rem]">
       <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-x-2 px-2.5 py-5 xs:gap-x-3 xs:px-3 sm:gap-x-7 sm:px-8 sm:py-7">
         <div className="flex h-full flex-col justify-between">{[0, 1].map(label)}</div>
-        <svg viewBox="0 0 120 120" className="w-20 xs:w-24 sm:w-36" aria-hidden>
+        <svg viewBox="0 0 120 120" className="w-20 max-[22rem]:w-14 xs:w-24 sm:w-36" aria-hidden>
           <path d={`M${L} ${TOP}V${BOTTOM}M${R} ${TOP}V${BOTTOM}M${L} ${MID}H${R}`} fill="none" stroke="var(--color-obsidian)" strokeWidth="17" strokeLinecap="square" />
           <path d={`M${L} ${TOP}V${BOTTOM}M${R} ${TOP}V${BOTTOM}M${L} ${MID}H${R}`} fill="none" stroke="var(--edge)" strokeWidth="1.5" />
           {spots.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="3" fill={i <= at ? "var(--accent)" : "var(--edge)"} className="transition-[fill] duration-500" />)}
